@@ -115,7 +115,7 @@
       <p>This is an independent self-study project. It has no connection with the author’s employer, uses none of its data, and was not reviewed or endorsed by it. The results have <b>not been validated against real plant data</b>. The power and jacket equations were only checked against worked examples in Geankoplis [1]. Do not use the results alone for equipment design, safety or investment decisions.</p>
       <h3>What is missing or uncertain</h3>
       <ul>
-        <li><b>Separation is not included.</b> Distillation, drying, vacuum and solvent recovery can use more energy than the reactor.</li>
+        <li><b>Separation is not included.</b> Distillation, drying, vacuum and solvent recovery can use more energy than the reactor. For distillation, see the <a target="_blank" rel="noopener" href="https://ayseai.github.io/distillation-electricity-model/">distillation column model</a>.</li>
         <li><b>By-products are not tracked.</b> Selectivity lowers the product amount, but separating or treating the by-products is not counted. All electricity goes to the main product.</li>
         <li><b>Viscosity is constant</b> in each vessel. It does not change with temperature, time or conversion, and the liquid is Newtonian.</li>
         <li><b>Vessel mass is an estimate</b> unless you enter it. Heat stored in jacket liquid and pipes is left out, and so is heating up a continuous reactor at the start.</li>
@@ -138,6 +138,7 @@
         <li>Kato et al. (2009). Correlation of power consumption for propeller and Pfaudler type impellers. <i>J. Chem. Eng. Japan</i>. Unbaffled vessels and the retreat curve impeller. <a target="_blank" rel="noopener" href="https://nitech.repo.nii.ac.jp/record/5419/files/Kato_2009_JChemEngJPN_1.pdf">PDF</a></li>
         <li>GMM Pfaudler (2016). Heat transfer in glass-lined jacketed reactors. <a target="_blank" rel="noopener" href="https://www.gmmpfaudler.com/heat-transfer-in-glass-lined-double-jacketed-and-half-coil-jacketed-reactors">Page</a></li>
         <li id="ref9">Ember (2026). <i>Global Electricity Review 2026</i>. World average emissions intensity of electricity in 2025. <a target="_blank" rel="noopener" href="https://ember-energy.org/latest-insights/global-electricity-review-2026/major-countries-and-regions">Page</a></li>
+        <li>European Commission (2001). <a target="_blank" rel="noopener" href="https://bureau-industrial-transformation.jrc.ec.europa.eu/sites/default/files/2019-11/cvs_bref_1201.pdf">Reference document on industrial cooling systems</a>. About 20 kW of electricity per MW of heat for an open wet tower, as <a target="_blank" rel="noopener" href="https://github.com/ChemE-as-Code/process-library/pull/682">quoted here</a>.</li>
       </ol>
     </section>
     <section class="method" id="feedback">

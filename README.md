@@ -100,7 +100,9 @@ The page uses only the reader's own system font (`system-ui, sans-serif`). The r
 
 ## Assumptions
 
-These are not verified literature values. Those not in the interface are in `CONST` in `src/model.js`: gearbox (0.95) and pump (0.60) efficiency; Carnot fraction (0.5) and COP cap (6); cooling tower (0.03 kWh/kWh heat); steam boiler (0.85); jacket flow (1.5 m³/h·m²); wall resistances; electricity price (0.10, placeholder); fluid properties (approximate, near 25 °C).
+These are not verified literature values. Those not in the interface are in `CONST` in `src/model.js`: gearbox (0.95) and pump (0.60) efficiency; Carnot fraction (0.5) and COP cap (6); steam boiler (0.85); jacket flow (1.5 m³/h·m²); wall resistances; electricity price (0.10, placeholder); fluid properties (approximate, near 25 °C).
+
+Cooling water uses 0.02 kWh of electricity per kWh of heat [10].
 
 The motor correlation is extrapolated below about 1 hp and limited to 30–95%.
 
@@ -108,7 +110,7 @@ The jacket film equation leaves out the viscosity ratio `(μ/μ_wall)^m`, so hea
 
 ## What is missing or uncertain
 
-- **Separation**: distillation, drying, vacuum and solvent recovery are not included and can use more energy than the reactor.
+- **Separation**: distillation, drying, vacuum and solvent recovery are not included and can use more energy than the reactor. For distillation, see the [distillation column model](https://ayseai.github.io/distillation-electricity-model/).
 - **By-products**: selectivity lowers the product amount, but separating or treating by-products is not counted. All electricity goes to the main product.
 - **Viscosity** is constant in each vessel and the liquid is Newtonian.
 - **Vessel mass** is estimated (about 480 kg steel per m³ of liquid at H/T = 1, assumed) unless you enter it. Jacket liquid, pipes and the start-up of continuous reactors are left out.
@@ -150,3 +152,4 @@ Copy `index.html` and `src/` into the same folder, or embed a GitHub Pages addre
 7. Kato et al. (2009). Correlation of power consumption for propeller and Pfaudler type impellers. *J. Chem. Eng. Japan*. Unbaffled vessels and the retreat curve impeller. [PDF](https://nitech.repo.nii.ac.jp/record/5419/files/Kato_2009_JChemEngJPN_1.pdf)
 8. GMM Pfaudler (2016). Heat transfer in glass-lined jacketed reactors. [Page](https://www.gmmpfaudler.com/heat-transfer-in-glass-lined-double-jacketed-and-half-coil-jacketed-reactors)
 9. Ember (2026). Global Electricity Review 2026. World average emissions intensity of electricity in 2025. [Page](https://ember-energy.org/latest-insights/global-electricity-review-2026/major-countries-and-regions)
+10. European Commission (2001). [Reference document on industrial cooling systems](https://bureau-industrial-transformation.jrc.ec.europa.eu/sites/default/files/2019-11/cvs_bref_1201.pdf). About 20 kW of electricity per MW of heat for an open wet tower, as [quoted here](https://github.com/ChemE-as-Code/process-library/pull/682).
