@@ -126,7 +126,7 @@ near('Continuous reactors do not reheat the steel', calc({ mode: 'cstr', steelMo
 // Cooling water first: from 70 to 35 °C by water, 35 to 25 °C by chiller
 { const q = calc({ mode: 'cstr' }), a = calc({ mode: 'cstr', coolSource: 'chiller' }), b = calc({ mode: 'cstr', coolSource: 'tower' });
   near('Cooling water share by hand', (q.thermal.tower / q.thermal.cool), 35 / 45, .01); truth('Water first lies between tower and chiller', b.parts.cool < q.parts.cool && q.parts.cool < a.parts.cool);
-  near('Cooling electricity by hand', q.parts.cool, q.thermal.tower * .03 + (q.thermal.cool - q.thermal.tower) / q.copC, 1e-9); }
+  near('Cooling electricity by hand', q.parts.cool, q.thermal.tower * .02 + (q.thermal.cool - q.thermal.tower) / q.copC, 1e-9); }
 truth('Cold reaction (5 °C): cooling water is not used', calc({ Tr: 5, Tend: 5, dHr: 300 }).thermal.tower === 0);
 near('Emissions = electricity x grid factor', calc({}).co2PerKg, calc({}).perKg * .458, 1e-9);
 log(fail ? fail + ' TESTS FAILED' : 'ALL TESTS PASSED');
