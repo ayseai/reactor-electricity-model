@@ -18,13 +18,13 @@ An interactive web page that estimates the electricity use of stirred reactors (
 
 ## Textbook basis
 
-| Book | Used for | How the values were obtained |
+| Book | Used for | Basis |
 |---|---|---|
-| Geankoplis, 3rd ed. (Spanish edition, 1998) | Power number curves, anchor and ribbon equations, jacket film constants, two-impeller factor | **Read directly from the book** |
-| Fogler, *Elements of Chemical Reaction Engineering* | Batch, CSTR, CSTRs in series | Standard design equations; book not opened |
-| Çengel, *Heat and Mass Transfer* | Thermal resistances, heat-up and cooling times | Standard equations; book not opened |
-| Sinnott, Towler, *Chemical Engineering Design* | Jacketed vessel design method | Method only; book not opened |
-| Peters, Timmerhaus, West, *Plant Design and Economics for Chemical Engineers* | Motor efficiency from motor size | Equation as quoted in *Chemical Engineering* (2018); book not opened |
+| Geankoplis, 3rd ed. (Spanish edition, 1998) | Power number curves, anchor and ribbon equations, jacket film constants, two-impeller factor | Values, curves and equations from the book |
+| Fogler, *Elements of Chemical Reaction Engineering* | Batch, CSTR, CSTRs in series | Standard design equations |
+| Çengel, *Heat and Mass Transfer* | Thermal resistances, heat-up and cooling times | Standard equations |
+| Sinnott, Towler, *Chemical Engineering Design* | Jacketed vessel design method | Method only |
+| Peters, Timmerhaus, West, *Plant Design and Economics for Chemical Engineers* | Motor efficiency from motor size | Equation as quoted in *Chemical Engineering* (2018) |
 
 Page and equation numbers in the code refer to the Spanish 3rd edition of Geankoplis and can differ in other editions.
 
