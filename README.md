@@ -77,7 +77,7 @@ Emissions = electricity use × grid emission factor. The start value (0.458 kg C
 
 ## Feedback
 
-Found a mistake, or missing a reactor type (plug flow, packed bed, fluidised bed, bubble column, bioreactor)? Please use "Contact me" on the author's website.
+Found a mistake, or missing a reactor type (plug flow, packed bed, fluidised bed, bubble column, bioreactor)? Please use the [contact form on ayseay.com](https://www.ayseay.com/#:~:text=Get%20in%20touch%20with%20us).
 
 ## The story
 
