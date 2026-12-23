@@ -79,10 +79,6 @@ Emissions = electricity use × grid emission factor. The start value (0.458 kg C
 
 Found a mistake, or missing a reactor type (plug flow, packed bed, fluidised bed, bubble column, bioreactor)? Please use the [contact form on ayseay.com](https://www.ayseay.com/#:~:text=Get%20in%20touch%20with%20us).
 
-## The story
-
-The page opens with a short three-part story about starting every LCA project from zero. "Hide the story" is remembered in the browser. The story is skipped when someone opens a shared link.
-
 ## Two views
 
 Both views use the same model and show the full calculation step by step.
