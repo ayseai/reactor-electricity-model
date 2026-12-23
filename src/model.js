@@ -101,7 +101,7 @@
     steelFactor: 80,       // vessel steel, kg per m2 of vessel surface and m of diameter (assumed; 2.4 t for 5 m3)
     steelCp: 500,         // J/kgK
     towerReach: 15,       // cooling water can cool the product to ambient + 15 K (assumed)
-    towerKwhPerKwh: 0.03  // cooling water, kWh_e/kWh_th (assumed)
+    towerKwhPerKwh: 0.02  // open wet cooling tower, fans and pumps, kWh_e/kWh_th [10]
   };
 
   // Unbaffled power number. variant 'paddle': Kamei-Hiraoka; 'kato': propeller/Pfaudler. [7] Tables 1 and 3
