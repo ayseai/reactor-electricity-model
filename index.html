@@ -74,7 +74,7 @@
       <p id="meterNote"></p>
       <div class="scroll"><table id="scenarios"></table></div>
       <form id="saveForm"><label for="scenarioName">Name</label><input type="text" id="scenarioName" maxlength="40" placeholder="Current plant"><button id="save">Save as scenario</button></form>
-      <p class="note">Scenarios stay in this browser. They all use the current electricity price and grid factor.</p>
+      <p class="note">Scenarios stay in this browser. They all use the current electricity price and emission factors. Fuel is not in the cost.</p>
     </section>
     <section>
       <h2>The calculation, step by step</h2>
@@ -110,19 +110,19 @@
       <h3>What the result covers</h3>
       <p>The result is for the <b>reactor step only</b>. “Reactor output” is the desired compound that leaves the reactor, before separation, drying or packaging. It is not the footprint of a finished product.</p>
       <h3>Emissions</h3>
-      <p>Emissions = electricity use × grid emission factor. The start value, 0.458 kg CO₂e/kWh, is the world average for 2025 from Ember [9]. For an LCA, replace it with the factor for your country, year and voltage level, and cite the database you took it from. Only electricity is counted: raw materials, solvents, equipment and fuel burned for steam are not.</p>
+      <p>Emissions = electricity use × grid emission factor. The start value, 0.458 kg CO₂e/kWh, is the world average for 2025 from Ember [9]. For an LCA, replace it with the factor for your country, year and voltage level, and cite the database you took it from. If you choose fuel-fired steam, fuel × fuel factor is added; the start value is the CO₂ from burning natural gas [11], without its supply. Raw materials, solvents and equipment are not counted.</p>
       <h3 id="limits">Status of this model</h3>
       <p>This is an independent self-study project. It has no connection with the author’s employer, uses none of its data, and was not reviewed or endorsed by it. The results have <b>not been validated against real plant data</b>. The power and jacket equations were only checked against worked examples in Geankoplis [1]. Do not use the results alone for equipment design, safety or investment decisions.</p>
       <h3>What is missing or uncertain</h3>
       <ul>
         <li><b>Separation is not included.</b> Distillation, drying, vacuum and solvent recovery can use more energy than the reactor. For distillation, see the <a target="_blank" rel="noopener" href="https://ayseai.github.io/distillation-electricity-model/">distillation column model</a>.</li>
-        <li><b>By-products are not tracked.</b> Selectivity lowers the product amount, but separating or treating the by-products is not counted. All electricity goes to the main product.</li>
+        <li><b>By-products are not tracked.</b> Selectivity lowers the product amount, but separating or treating the by-products is not counted. All electricity goes to the main product. By-product reactions are assumed to release as much heat as the main one.</li>
         <li><b>Viscosity is constant</b> in each vessel. It does not change with temperature, time or conversion, and the liquid is Newtonian.</li>
         <li><b>Vessel mass is an estimate</b> unless you enter it. Heat stored in jacket liquid and pipes is left out, and so is heating up a continuous reactor at the start.</li>
         <li><b>Heat loss is simplified.</b> It uses the reactor temperature, but the outside of a hot jacket is warmer.</li>
         <li><b>Cooling water is simplified.</b> It is assumed to cool the product to 15 °C above ambient; the chiller does the rest.</li>
         <li><b>The jacket pump is a rough estimate.</b> Its flow depends only on jacket area, and it is also counted with steam heating.</li>
-        <li><b>Heat pump and chiller efficiency</b> are a fixed fraction of the Carnot limit, not data from a machine.</li>
+        <li><b>Heat pump and chiller efficiency</b> are a fixed fraction of the Carnot limit, not data from a machine. The heat pump evaporator is assumed to run 10 °C below ambient.</li>
         <li><b>The motor is assumed to fit its load.</b> Oversized motors and speed drives lose more.</li>
         <li><b>Gas, solids, boiling, seal systems and building ventilation</b> are not covered.</li>
       </ul>
@@ -139,6 +139,7 @@
         <li>GMM Pfaudler (2016). Heat transfer in glass-lined jacketed reactors. <a target="_blank" rel="noopener" href="https://www.gmmpfaudler.com/heat-transfer-in-glass-lined-double-jacketed-and-half-coil-jacketed-reactors">Page</a></li>
         <li id="ref9">Ember (2026). <i>Global Electricity Review 2026</i>. World average emissions intensity of electricity in 2025. <a target="_blank" rel="noopener" href="https://ember-energy.org/latest-insights/global-electricity-review-2026/major-countries-and-regions">Page</a></li>
         <li>European Commission (2001). <a target="_blank" rel="noopener" href="https://bureau-industrial-transformation.jrc.ec.europa.eu/sites/default/files/2019-11/cvs_bref_1201.pdf">Reference document on industrial cooling systems</a>. About 20 kW of electricity per MW of heat for an open wet tower, as <a target="_blank" rel="noopener" href="https://github.com/ChemE-as-Code/process-library/pull/682">quoted here</a>.</li>
+        <li>IPCC (2006). <i>Guidelines for National Greenhouse Gas Inventories</i>, Volume 2, stationary combustion. Natural gas, 56.1 kg CO₂/GJ.</li>
       </ol>
     </section>
     <section class="method" id="feedback">

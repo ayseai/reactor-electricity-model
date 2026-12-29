@@ -96,6 +96,7 @@
     pumpEff: 0.6,         // pump and motor together, e.g. 75% x 80% (assumed)
     carnotEff: 0.5,       // fraction of Carnot COP, heat pump and chiller (assumed)
     copMax: 6,
+    sourceDT: 10,         // heat pump evaporator runs this much below its heat source, K (assumed; the chiller has the same)
     boilerEff: 0.85,      // steam boiler (assumed)
     resistEff: 0.98,      // resistance heating (assumed)
     steelFactor: 80,       // vessel steel, kg per m2 of vessel surface and m of diameter (assumed; 2.4 t for 5 m3)
@@ -200,7 +201,8 @@
     return Object.assign(at(N), { V, T, H, D, DT, nImp, mu, impeller: p.impeller, meterW: p.meterKw * 1000, at, tip: Math.PI * D * N });
   }
 
-  function heatCop(Tj, Tsrc) {
+  function heatCop(Tj, Tamb) {
+    const Tsrc = Tamb - CONST.sourceDT;
     if (Tj - Tsrc < 1) return CONST.copMax;
     return Math.min(CONST.copMax, CONST.carnotEff * (Tj + 273.15) / (Tj - Tsrc));
   }
@@ -295,16 +297,18 @@
     if (p.mode === 'batch') {
       const m = p.rho * h.V, steel = h.steel * CONST.steelCp, C = m * cp + steel; // C: liquid and vessel, J/K
       let ramp = 0, cool = 0;
+      // Recovered heat does not pass through the jacket: heating starts warmer and final cooling starts colder
+      const shift = recovered(m) / C, Tcool = Math.max(Tend, Tr - shift);
       if (jacketed) {
-        if (heatUp) ramp = C / h.UA * Math.log((Tj - T0) / (Tj - Tr));
+        if (heatUp) ramp = C / h.UA * Math.log((Tj - T0 - shift) / (Tj - Tr));
         else if (T0 > Tr) ramp = C / h.UA * Math.log((T0 - Tr + p.dTj) / p.dTj);
-        if (coolEnd) cool = C / h.UA * Math.log((Tr - Tc) / (Tend - Tc));
+        if (coolEnd) cool = C / h.UA * Math.log((Tcool - Tc) / (Tend - Tc));
       }
       times = { ramp, react: tb, cool, turn: p.tTurn * 3600 };
       stirTime = ramp + tb + cool;
       product = p.conc * h.V * X * sel;
       duty(C * (Tr - T0) - recovered(m) + 0.5 * h.lossW * ramp - h.shaft * ramp);
-      const holdW = h.lossW - h.shaft - p.dHr * 1000 * product / tb;
+      const holdW = h.lossW - h.shaft - p.dHr * 1000 * product / sel / tb;   // all converted feed releases heat, by-products too
       duty(holdW * tb);
       if (coolEnd) qEnd = productCooling(m) + steel * (Tr - Tend) + h.shaft * cool;
       if (jacketed && Math.abs(holdW) > h.UA * p.dTj) warn.push('The jacket cannot carry the heat load during the reaction. Raise the jacket ΔT or extend the reaction time.');
@@ -321,7 +325,7 @@
       tanks.forEach((t, i) => {
         t.tau = t.V / flow;
         t.conv = 1 - left[i];
-        const made = p.conc * sel * flow * ((i ? left[i - 1] : 1) - left[i]);                // kg/s
+        const made = p.conc * flow * ((i ? left[i - 1] : 1) - left[i]);   // kg/s at 100% selectivity: by-products release heat too
         const feed = i ? 0 : mdot * cp * (Tr - T0) - recovered(mdot);
         t.heatW = feed + t.lossW - t.shaft - p.dHr * 1000 * made;
         duty(t.heatW * 3600);
@@ -380,7 +384,7 @@
       parts: { stir, heat, cool, pump }, pumpParts, total,
       perKg: total / product, partsPerKg: { stir: stir / product, heat: heat / product, cool: cool / product, pump: pump / product },
       annual: total * perYear / 1000, annualProduct: product * perYear, fuelPerKg: fuel / product,
-      co2PerKg: total / product * p.grid
+      co2Elec: total / product * p.grid, co2Fuel: fuel / product * p.fuelCo2, co2PerKg: total / product * p.grid + fuel / product * p.fuelCo2
     });
   }
 
@@ -392,7 +396,8 @@
     T0: 20, Tr: 70, Tend: 25, Tamb: 20, dTj: 20, Uloss: 1, dHr: 0, recovery: 0,
     heatSource: 'resist', coolSource: 'both',
     motorMode: 'auto', motorEff: 0.9, gearEff: 0.95, pumps: 'on', dpTransfer: 2,
-    grid: 0.458 // world average 2025, kg CO2e/kWh, Ember, Global Electricity Review 2026
+    grid: 0.458,   // world average 2025, kg CO2e/kWh, Ember, Global Electricity Review 2026
+    fuelCo2: 0.202 // natural gas, kg CO2 per kWh fuel (LHV) = 56.1 kg/GJ, IPCC 2006 [11]
   };
 
   root.ReactorModel = { IMPELLERS, FLUIDS, JACKETS, WALLS, CONST, DEFAULTS, np0Corr, powerNumber, tankTau, seriesFlow, unreacted, tankSettings, sizeRange, hydro, motorEfficiency, filmConstants, calculate };

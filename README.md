@@ -41,7 +41,7 @@ Page and equation numbers in the code refer to the Spanish 3rd edition of Geanko
 
 ## Power numbers
 
-- Rushton, open flat-blade, 6-blade pitched turbine and both propellers: curves 1 to 5 of Fig. 3.4-4, digitised from the page image (reading error about 5%). Curve 1 is set to 5 at high Re, the value the book uses in its example.
+- Rushton, open flat-blade, 6-blade pitched turbine and both propellers: curves 1 to 5, read from Fig. 3.4-4 in Geankoplis (reading error about 5%). Curve 1 is set to 5 at high Re, the value the book uses in its example.
 - Anchor: `Np = 215 Re^-0.955`, valid for Re < 100. Helical ribbon: `186/Re` (pitch = T) or `290/Re` (pitch = 0.5 T), valid for Re < 20. The page warns above these limits.
 - 4-blade pitched turbine, hydrofoil and 2-blade paddle are not in Geankoplis: `Np = sqrt((K_L/Re)² + K_T²)` with constants from [6]. The square-root blend is an assumption.
 - Unbaffled vessels: same as baffled up to Re = 300 (Geankoplis, p. 165). Above that, the correlations in Kato et al. [7] for turbines, and a factor of 1.5 at Re ≥ 10⁴ for propellers [6]. Applying them to disk turbines and hydrofoils is an approximation.
@@ -73,7 +73,7 @@ There are also warnings for viscosity too high for the impeller type (Geankoplis
 
 The result is for the reactor step only. "Reactor output" is the desired compound that leaves the reactor, before separation or drying. It is not the footprint of a finished product.
 
-Emissions = electricity use × grid emission factor. The start value (0.458 kg CO₂e/kWh) is Ember's world average for 2025 [9]. Replace it with the factor for your country and year, and cite that source. Raw materials, equipment and fuel burned for steam are not counted.
+Emissions = electricity use × grid emission factor. The start value (0.458 kg CO₂e/kWh) is Ember's world average for 2025 [9]. Replace it with the factor for your country and year, and cite that source. With fuel-fired steam, fuel × fuel factor is added (start value 0.202 kg CO₂/kWh, burning natural gas, without its supply [11]). Raw materials and equipment are not counted.
 
 ## Feedback
 
@@ -111,13 +111,13 @@ The jacket film equation leaves out the viscosity ratio `(μ/μ_wall)^m`, so hea
 ## What is missing or uncertain
 
 - **Separation**: distillation, drying, vacuum and solvent recovery are not included and can use more energy than the reactor. For distillation, see the [distillation column model](https://ayseai.github.io/distillation-electricity-model/).
-- **By-products**: selectivity lowers the product amount, but separating or treating by-products is not counted. All electricity goes to the main product.
+- **By-products**: selectivity lowers the product amount, but separating or treating by-products is not counted. All electricity goes to the main product. The heat of reaction is per kg of product at 100% selectivity: by-product reactions are assumed to release the same heat.
 - **Viscosity** is constant in each vessel and the liquid is Newtonian.
 - **Vessel mass** is estimated (about 480 kg steel per m³ of liquid at H/T = 1, assumed) unless you enter it. Jacket liquid, pipes and the start-up of continuous reactors are left out.
 - **Heat loss** uses the reactor temperature, not the warmer jacket surface.
 - **Cooling water** is assumed to cool the product to 15 °C above ambient; the chiller does the rest. "Chiller only" and "cooling tower only" are also available.
 - **Jacket pump** flow depends only on jacket area. The pump is also counted with steam heating.
-- **Heat pump and chiller** COPs are a fixed fraction of Carnot, not machine data.
+- **Heat pump and chiller** COPs are a fixed fraction of Carnot, not machine data. The heat pump evaporator is assumed to run 10 °C below ambient.
 - **Motor** size is assumed to fit the load; oversizing and speed drive losses are left out.
 - **Not covered**: gas sparging, solids suspension, boiling, seal systems, building ventilation.
 
@@ -153,3 +153,4 @@ Copy `index.html` and `src/` into the same folder, or embed a GitHub Pages addre
 8. GMM Pfaudler (2016). Heat transfer in glass-lined jacketed reactors. [Page](https://www.gmmpfaudler.com/heat-transfer-in-glass-lined-double-jacketed-and-half-coil-jacketed-reactors)
 9. Ember (2026). Global Electricity Review 2026. World average emissions intensity of electricity in 2025. [Page](https://ember-energy.org/latest-insights/global-electricity-review-2026/major-countries-and-regions)
 10. European Commission (2001). [Reference document on industrial cooling systems](https://bureau-industrial-transformation.jrc.ec.europa.eu/sites/default/files/2019-11/cvs_bref_1201.pdf). About 20 kW of electricity per MW of heat for an open wet tower, as [quoted here](https://github.com/ChemE-as-Code/process-library/pull/682).
+11. IPCC (2006). *Guidelines for National Greenhouse Gas Inventories*, Volume 2, stationary combustion. Natural gas, 56.1 kg CO₂/GJ.

@@ -109,13 +109,13 @@ truth('Error uses each tank\'s own impeller', (e => e.length === 1 && /^Tank 2 .
 { const q = calc({ mode: 'series', nTanks: 2, tankMode: 'each', tanks: [{ meterKw: 1 }, { meterKw: 4 }], stirSource: 'meter' }); near('Meter per tank', q.parts.stir, 5, 1e-9); }
 // The answers in the learning section
 near('Experiment 1: 8 times', calc({ rpm: 180 }).shaft / calc({}).shaft, 8, .01);
-{ const g = mu => calc({ impeller: 'rushton', DT: 1 / 3, volume: 4813, rho: 929, mu }).shaft; near('Experiment 2: about 3 times', g(1e5) / g(10), 2.8, .06); }
+{ const g = mu => calc({ impeller: 'rushton', DT: .35, volume: 4000, rho: 1000, rpm: 80, mu }).shaft; near('Experiment 2: about 3 times', g(1e5) / g(10), 2.8, .06); }
 near('Experiment 3: almost 4 times', calc({ mode: 'series', nTanks: 3, volume: 2000 }).product / calc({ mode: 'cstr', volume: 6000 }).product, 3.7, .02);
 near('Experiment 4: about 60% less', 1 - calc({ heatSource: 'pump' }).partsPerKg.heat / calc({}).partsPerKg.heat, .6, .06);
 // Heat recovery: heat taken from the product goes to the feed, so both duties fall by the same amount
 for (const mode of ['batch', 'cstr', 'series']) { const a = calc({ mode }), b = calc({ mode, recovery: .4 }), per = (q, k) => q.thermal[k] / q.product;
-  near('Recovery lowers heating and cooling equally, ' + mode, per(a, 'heat') - per(b, 'heat'), per(a, 'cool') - per(b, 'cool'), 1e-6);
-  near('Recovered heat by hand, kWh/kg, ' + mode, per(a, 'heat') - per(b, 'heat'), .4 * 997 * 4.18 * 50 / 3600 / 95, 1e-6); }
+  near('Recovery lowers heating and cooling equally, ' + mode, per(a, 'heat') - per(b, 'heat'), per(a, 'cool') - per(b, 'cool'), mode === 'batch' ? .005 : 1e-6);   // batch: shorter heating also changes wall loss and stirring heat a little
+  near('Recovered heat by hand, kWh/kg, ' + mode, per(a, 'heat') - per(b, 'heat'), .4 * 997 * 4.18 * 50 / 3600 / 95, mode === 'batch' ? .005 : 1e-6); }
 truth('Heat pump above 150 °C: warning', warns({ heatSource: 'pump', Tr: 160, fluid: 'glycerol' }, /heat pumps/));
 // Selectivity: same energy, less product
 near('80% selectivity: 1.25 times per kg', calc({ selectivity: .8 }).perKg / calc({}).perKg, 1.25, 1e-9);
@@ -129,5 +129,15 @@ near('Continuous reactors do not reheat the steel', calc({ mode: 'cstr', steelMo
   near('Cooling electricity by hand', q.parts.cool, q.thermal.tower * .02 + (q.thermal.cool - q.thermal.tower) / q.copC, 1e-9); }
 truth('Cold reaction (5 °C): cooling water is not used', calc({ Tr: 5, Tend: 5, dHr: 300 }).thermal.tower === 0);
 near('Emissions = electricity x grid factor', calc({}).co2PerKg, calc({}).perKg * .458, 1e-9);
+// Steam: fuel emissions are counted
+{ const q = calc({ heatSource: 'steam' }); near('Steam emissions by hand', q.co2PerKg, q.perKg * .458 + q.thermal.heat / q.product / .85 * .202, 1e-9);
+  truth('Steam from gas emits more than a heat pump here', q.co2PerKg > calc({ heatSource: 'pump' }).co2PerKg); }
+near('Heat pump COP by hand: 90 °C from 20 °C air, evaporator at 10 °C', calc({ heatSource: 'pump' }).copH, .5 * 363.15 / 80, 1e-9);
+// Recovery warms the liquid but not the steel; the jacket heats and cools only the rest
+{ const q = calc({ recovery: .8 }), C = 997 * 5 * 4180 + q.steel * 500, d = .8 * 997 * 5 * 4180 * 50 / C;
+  near('Heating time with recovery by hand', q.times.ramp, C / q.UA * Math.log((70 - d) / 20), 1e-6); near('Cooling time with recovery by hand', q.times.cool, C / q.UA * Math.log((Math.max(25, 70 - d) - 5) / 20), 1e-6); }
+// Selectivity changes the product, not the heat released by the converted feed
+for (const mode of ['batch', 'cstr', 'series']) { const a = calc({ mode, dHr: 1500 }), b = calc({ mode, dHr: 1500, selectivity: .5 });
+  near('Total electricity does not depend on selectivity, ' + mode, b.total, a.total, 1e-9); }
 log(fail ? fail + ' TESTS FAILED' : 'ALL TESTS PASSED');
 if (fail && typeof process !== 'undefined') process.exit(1);

@@ -74,7 +74,7 @@
       rng('T0', 'Feed temperature', '°C', -20, 150, 1),
       rng('Tr', 'Reaction temperature', '°C', -20, 250, 1),
       rng('Tend', 'Discharge temperature', '°C', -20, 250, 1, { hint: 'No final cooling if this is at or above the reaction temperature.' }),
-      rng('dHr', 'Heat of reaction (exothermic +)', 'kJ/kg product', -2000, 3000, 10),
+      rng('dHr', 'Heat of reaction (exothermic +)', 'kJ/kg product', -2000, 3000, 10, { hint: 'Per kg of product at 100% selectivity. By-product reactions are assumed to release the same heat.' }),
       seg('heatSource', 'Heat source', [['resist', 'Electric resistance'], ['pump', 'Heat pump'], ['steam', 'Fuel-fired steam']], jac),
       seg('coolSource', 'Cooling', [['both', 'Water, then chiller'], ['chiller', 'Chiller only'], ['tower', 'Cooling tower only']], jac),
       rng('dTj', 'Jacket to reactor ΔT', '°C', 5, 80, 1, { show: jac }),
@@ -91,7 +91,8 @@
       rng('dpTransfer', 'Transfer pump pressure', 'bar', 0, 10, 0.1, { show: s => s.pumps === 'on' }),
       rng('price', 'Electricity price', 'per kWh', 0, 1, 0.005, { hint: 'Placeholder: enter your own price.' }),
       seg('currency', 'Currency', ['€', '$', '£', '₺'].map(c => [c, c])),
-      rng('grid', 'Grid emission factor', 'kg CO₂e/kWh', 0, 1.2, 0.001, { hint: 'Start value: world average 2025 [9]. For an LCA, enter the factor for your country and year from your database.' })]]
+      rng('grid', 'Grid emission factor', 'kg CO₂e/kWh', 0, 1.2, 0.001, { hint: 'Start value: world average 2025 [9]. For an LCA, enter the factor for your country and year from your database.' }),
+      rng('fuelCo2', 'Fuel emission factor', 'kg CO₂/kWh', 0, 0.5, 0.001, { show: s => jac(s) && s.heatSource === 'steam', hint: 'Start value: burning natural gas [11]. Fuel supply is not included.' })]]
   ];
 
   const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const k in attrs || {}) k in e && k !== 'list' ? e[k] = attrs[k] : e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
@@ -227,7 +228,7 @@
     const grid = r.tanks.reduce((x, t) => x + t.shaft / t.drive, 0), box = $('explain');
     const text = {
       stir: `The motor turns the impeller against the liquid. ${kW(r.shaftTotal)} reaches the liquid; with motor and gearbox losses the grid supplies ${kW(grid)}. Speed matters most: in turbulent flow, twice the speed needs eight times the power.`,
-      heat: none || (S.heatSource === 'steam' ? 'Heat comes from fuel-fired steam, so it uses no electricity here. The fuel is listed under calculation details. Its emissions are not in the CO₂e result.'
+      heat: none || (S.heatSource === 'steam' ? 'Heat comes from fuel-fired steam, so it uses no electricity here. The fuel is listed under calculation details, and its emissions are in the CO₂e result.'
         : `Brings the feed${r.times && r.steel ? ' and the vessel' : ''} from ${S.T0} to ${S.Tr} °C and replaces heat lost through the wall. ` + (S.heatSource === 'pump' ? `The heat pump delivers ${fmt(r.copH)} kWh of heat per kWh of electricity.` : 'With resistance heating, almost all electricity becomes heat. Try a heat pump or heat recovery to lower it.')),
       cool: none || `Removes heat until the product is at ${S.Tend} °C. ` + (r.thermal.tower > 0 ? `Cooling water takes ${Math.round(100 * r.thermal.tower / r.thermal.cool)}% of it and only needs power for fans and water pumps. ` : '') + (r.copC ? `The chiller ${r.thermal.tower > 0 ? 'does the rest and ' : ''}removes ${fmt(r.copC)} kWh of heat per kWh of electricity.` : ''),
       pump: S.pumps === 'off' ? 'Pumps are left out of the total.' :
@@ -290,8 +291,8 @@
     { q: 'You double the stirrer speed in turbulent flow. How much more power does the liquid take?', a: ['2 times', '4 times', '8 times'], ok: 2,
       from: {}, to: { rpm: 180 }, say: (x, y) => `${kW(x.shaft)} becomes ${kW(y.shaft)}: ${fmt(y.shaft / x.shaft, 2)} times. In turbulent flow Np is constant, so power follows N³.` },
     { q: 'The liquid becomes 10,000 times more viscous, from 10 mPa·s to 100 Pa·s. How much more power at the same speed?', a: ['About 3 times', '100 times', '10,000 times'], ok: 0,
-      from: { impeller: 'rushton', DT: 1 / 3, volume: 4813, rho: 929, mu: 10 }, to: { impeller: 'rushton', DT: 1 / 3, volume: 4813, rho: 929, mu: 100000 },
-      say: (x, y) => `${kW(x.shaft)} becomes ${kW(y.shaft)}: ${fmt(y.shaft / x.shaft, 2)} times. Re falls from ${fmt(x.Re)} to ${fmt(y.Re)}, but Np only rises from ${fmt(x.Np)} to ${fmt(y.Np)}. This vessel is from Geankoplis, Example 3.4-1.` },
+      from: { impeller: 'rushton', DT: .35, volume: 4000, rho: 1000, rpm: 80, mu: 10 }, to: { impeller: 'rushton', DT: .35, volume: 4000, rho: 1000, rpm: 80, mu: 100000 },
+      say: (x, y) => `${kW(x.shaft)} becomes ${kW(y.shaft)}: ${fmt(y.shaft / x.shaft, 2)} times. Re falls from ${fmt(x.Re)} to ${fmt(y.Re)}, but Np only rises from ${fmt(x.Np)} to ${fmt(y.Np)}.` },
     { q: 'You split one CSTR into three equal tanks with the same total volume. How much more product per hour at 95% conversion?', a: ['The same', 'About 1.5 times', 'Almost 4 times'], ok: 2,
       from: { mode: 'cstr', volume: 6000 }, to: { mode: 'series', nTanks: 3, volume: 2000 },
       say: (x, y) => `${fmt(x.product)} kg/h becomes ${fmt(y.product)} kg/h: ${fmt(y.product / x.product, 2)} times. One CSTR runs at the low final concentration everywhere; the first tanks of a series still react fast.` },
@@ -331,7 +332,7 @@
     if (r.parts.heat > 0) add('Electricity for heating', `Heat / ${S.heatSource === 'pump' ? 'COP' : 'heater efficiency'} = ${fmt(r.thermal.heat)} / ${fmt(r.copH)}`, fmt(r.parts.heat) + unit);
     add('Reactor output', `Concentration × volume × conversion × selectivity = ${fmt(S.conc)} × ${fmt(r.times ? r.V : r.flow * 3600)} × ${fmt(S.conversion)} × ${fmt(S.selectivity)}`, fmt(r.product) + (r.times ? ' kg per batch' : ' kg per hour'));
     add('Everything per kg', `(${PARTS.map(([k, n]) => n.toLowerCase() + ' ' + fmt(r.parts[k])).join(' + ')}) / ${fmt(r.product)} kg reactor output`, fmt(r.perKg) + ' kWh/kg');
-    add('Emissions from electricity', `Electricity × grid emission factor = ${fmt(r.perKg)} kWh/kg × ${fmt(S.grid)} kg CO₂e/kWh` + (r.fuel > 0 ? '. Burning fuel for steam is not included' : ''), fmt(r.co2PerKg) + ' kg CO₂e/kg');
+    add('Emissions', `Electricity × grid emission factor = ${fmt(r.perKg)} kWh/kg × ${fmt(S.grid)} kg CO₂e/kWh` + (r.fuel > 0 ? ` + fuel ${fmt(r.fuelPerKg)} × ${fmt(S.fuelCo2)}` : ''), fmt(r.co2PerKg) + ' kg CO₂e/kg');
     $('steps').replaceChildren(...list);
   }
 
@@ -342,17 +343,17 @@
   const money = v => S.currency + fmt(v);
   function industry(r) {
     const cost = r.annual * 1000 * S.price;
-    $('costs').replaceChildren(...[['Electricity cost per year', money(cost)], ['Cost per kg reactor output', money(r.perKg * S.price)], ['Reactor output per year', fmt(r.annualProduct / 1000) + ' t'], ['CO₂e from electricity per year', fmt(r.annual * S.grid) + ' t']]
+    $('costs').replaceChildren(...[['Electricity cost per year', money(cost)], ['Cost per kg reactor output', money(r.perKg * S.price)], ['Reactor output per year', fmt(r.annualProduct / 1000) + ' t'], ['CO₂e per year', fmt(r.co2PerKg * r.annualProduct / 1000) + ' t']]
       .map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b))));
     const model = r.tanks.reduce((x, t) => x + t.predicted, 0), meter = r.tanks.reduce((x, t) => x + t.shaft / t.drive, 0);
     $('meterNote').textContent = S.stirSource === 'meter'
       ? `Your meter shows ${kW(meter)} for stirring; the model would predict ${kW(model)} (${model > meter ? fmt(100 * (model / meter - 1), 2) + '% higher' : fmt(100 * (1 - model / meter), 2) + '% lower'}). The result uses your meter.`
       : `The model predicts ${kW(model)} of electric power for stirring. If you have a power meter on the motor, choose “Use my meter” under Agitator to use the measured value.`;
     // Every scenario is calculated again with the current model, at the current price and grid factor
-    const rows = [{ name: 'Now', s: null, r }].concat(saved.map(x => ({ name: x.name, x, r: M.calculate(Object.assign({}, BASE, clean(x.s), { grid: S.grid })) })));
-    table('scenarios', { cols: ['Scenario', 'kWh/kg', 'Now against it', 'MWh/yr', S.currency + '/yr', 'kg CO₂e/kg', 't output/yr', ''], }, rows.map(({ name, x, r: q }) => {
+    const rows = [{ name: 'Now', s: null, r }].concat(saved.map(x => ({ name: x.name, x, r: M.calculate(Object.assign({}, BASE, clean(x.s), { grid: S.grid, fuelCo2: S.fuelCo2 })) })));
+    table('scenarios', { cols: ['Scenario', 'kWh/kg', 'Fuel, kWh/kg', 'Now against it', 'MWh/yr', S.currency + '/yr', 'kg CO₂e/kg', 't output/yr', ''], }, rows.map(({ name, x, r: q }) => {
       const ok = !q.errors.length, d = ok ? 100 * (r.perKg / q.perKg - 1) : 0;
-      return { on: !x, cells: [name, ok ? fmt(q.perKg) : '–', !x || !ok ? '' : Math.abs(d) < .05 ? 'same' : (d > 0 ? '+' : '−') + fmt(Math.abs(d), 2) + '%', ...(ok ? [fmt(q.annual), fmt(q.annual * 1000 * S.price), fmt(q.co2PerKg), fmt(q.annualProduct / 1000)] : ['–', '–', '–', '–']),
+      return { on: !x, cells: [name, ok ? fmt(q.perKg) : '–', ok ? fmt(q.fuelPerKg) : '–', !x || !ok ? '' : Math.abs(d) < .05 ? 'same' : (d > 0 ? '+' : '−') + fmt(Math.abs(d), 2) + '%', ...(ok ? [fmt(q.annual), fmt(q.annual * 1000 * S.price), fmt(q.co2PerKg), fmt(q.annualProduct / 1000)] : ['–', '–', '–', '–']),
         x ? el('span', { className: 'acts' }, el('button', { type: 'button', 'aria-label': 'Open ' + name, onclick: () => load(x.s, true) }, 'Open'), el('button', { type: 'button', 'aria-label': 'Delete ' + name, onclick: () => { saved = saved.filter(z => z !== x); keep(); render(); } }, 'Delete')) : ''] };
     }));
     $('save').disabled = saved.length >= 8;
@@ -490,7 +491,7 @@
     // 1 L of water, 20 to 100 °C: 4.18 kJ/kgK x 80 K = 0.0929 kWh
     $('like').textContent = 'About the electricity it takes to bring ' + fmt(r.perKg / (4.18 * 80 / 3600), 2) + ' L of water to the boil, for every kg the reactor makes. Separation and drying are not included.';
     $('tiles').replaceChildren(...[[r.n > 1 ? 'Stirring power, all tanks' : 'Stirring power', kW(r.shaftTotal)], ['Reynolds number', r.uniform ? fmt(r.Re) + ' ' + r.regime.toLowerCase() : span(r, t => t.Re, fmt)],
-      ['Electricity per year', fmt(r.annual) + ' MWh'], [r.fuel > 0 ? 'Emissions, without steam fuel' : 'Emissions from electricity', fmt(r.co2PerKg) + ' kg CO₂e/kg']].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b))));
+      ['Electricity per year', fmt(r.annual) + ' MWh'], [r.fuel > 0 ? 'Emissions, with steam fuel' : 'Emissions from electricity', fmt(r.co2PerKg) + ' kg CO₂e/kg']].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b))));
     drawOrbs(r);
     const per = r.times ? 'kWh/batch' : 'kWh/h';
     table('splitTable', { cols: ['', 'Share', 'kWh/kg', per, 'MWh/yr'] }, PARTS.map(([k, n]) => ({ cells: [keyed(k, n), fmt(100 * r.parts[k] / r.total) + '%', fmt(r.partsPerKg[k]), fmt(r.parts[k]), fmt(r.parts[k] * r.perYear / 1000)] })).concat([{ on: true, cells: ['Total', '100%', fmt(r.perKg), fmt(r.total), fmt(r.annual)] }]));
@@ -507,7 +508,7 @@
     const q = v => '"' + String(v).replace(/"/g, '""') + '"', r = last;
     const lines = [['type', 'name', 'value', 'unit']];
     PARTS.forEach(([k, n]) => lines.push(['result', 'Electricity: ' + n, r.partsPerKg[k], 'kWh/kg reactor output']));
-    lines.push(['result', 'Electricity: total', r.perKg, 'kWh/kg reactor output'], ['result', 'Electricity cost per year', r.annual * 1000 * S.price, S.currency + '/yr'], ['result', 'Electricity per year', r.annual, 'MWh/yr'], ['result', 'Emissions from electricity only', r.co2PerKg, 'kg CO2e/kg reactor output'], ['note', 'Reactor step only. Separation, drying, raw materials and emissions from steam fuel are not included.', '', ''], ['note', 'Start value of the grid factor: Ember (2026), Global Electricity Review 2026, world average 2025, 0.458 kg CO2e/kWh.', '', '']);
+    lines.push(['result', 'Electricity: total', r.perKg, 'kWh/kg reactor output'], ['result', 'Electricity cost per year', r.annual * 1000 * S.price, S.currency + '/yr'], ['result', 'Electricity per year', r.annual, 'MWh/yr'], ['result', 'Fuel for steam', r.fuelPerKg, 'kWh/kg reactor output'], ['result', 'Emissions from electricity', r.co2Elec, 'kg CO2e/kg reactor output'], ['result', 'Emissions from burning steam fuel', r.co2Fuel, 'kg CO2/kg reactor output'], ['note', 'Reactor step only. Separation, drying, raw materials and fuel supply are not included.', '', ''], ['note', 'Start value of the grid factor: Ember (2026), Global Electricity Review 2026, world average 2025, 0.458 kg CO2e/kWh.', '', '']);
     details(r).forEach(([a, b, c]) => lines.push(['intermediate', a, b, c]));
     if (r.n > 1) r.tanks.forEach((t, i) => TANK.forEach(([a, f]) => { const [name, unit] = a.split(', '); lines.push(['tank ' + (i + 1), name, f(t, r), unit || '–']); }));
     // With own tank settings, the shared values are not used; the tank rows above hold them
